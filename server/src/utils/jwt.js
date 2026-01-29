@@ -1,0 +1,25 @@
+const jwt = require("jsonwebtoken");
+
+const generateToken = (user, res) => {
+  try {
+
+    const token = jwt.sign(
+      { id: user._id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,         
+      secure: process.env.NODE_ENV === "dev", 
+      sameSite: "strict",     
+      maxAge: 7 * 24 * 60 * 60 * 1000, 
+    });
+
+    return token; 
+  } catch (error) {
+    console.error("JWT generation failed:", error.message);
+  }
+};
+
+module.exports = generateToken;
