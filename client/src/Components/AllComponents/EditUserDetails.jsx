@@ -28,8 +28,6 @@ function EditUserDetails() {
             contactInfo: { whatsapp: user?.contactInfo?.whatsapp || "", tiktok: user?.contactInfo?.tiktok || "", instagram: user?.contactInfo?.instagram || "", youtube: user?.contactInfo?.youtube || "" },
             relationship: user?.relationship || ""
         });
-    console.error(details)
-
     const submitDetails = async () => {
         try {
             const res = await axios.put("/api/v1/user/me", details, {
@@ -40,7 +38,6 @@ function EditUserDetails() {
             });
             addNotification(res.data.message, "success");
             navigate("/")
-            console.error(details)
         } catch (error) {
             addNotification("Error updating details", "error");
         }

@@ -68,12 +68,6 @@ export default function UploadReel() {
       formData.append("reel", postForm.file);
       formData.append("caption", postForm.caption);
 
-      console.log('File details:', {
-        name: postForm.file.name,
-        type: postForm.file.type,
-        size: postForm.file.size
-      });
-
       const res = await axios.post(
         "/api/v1/reel/",
         formData,

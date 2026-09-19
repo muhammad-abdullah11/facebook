@@ -101,12 +101,6 @@ export default function UploadPost() {
       formData.append("location", location);
       formData.append("feeling", feeling);
 
-      console.log('File details:', {
-        name: postForm.file.name,
-        type: postForm.file.type,
-        size: postForm.file.size
-      });
-
       const res = await axios.post(
         "/api/v1/post/upload",
         formData,

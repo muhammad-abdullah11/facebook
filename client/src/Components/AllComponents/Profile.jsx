@@ -39,7 +39,6 @@ function Profile() {
       setOtpConfirm(true)
     } catch (error) {
       addNotification("OTP Error", "error");
-      console.error(error.message)
     }
   }
 

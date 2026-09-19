@@ -25,7 +25,7 @@ export default function UserPosts(props) {
   const [showComments, setShowComments] = useState(false);
   const [currPost, setCurrPost] = useState(null);
   const [comment, setComment] = useState("");
-  const [showPostDots, setShowPostDots] = useState(true);
+  const [showPostDots, setShowPostDots] = useState(false);
 
   useEffect(() => {
     setPosts(props.post || []);

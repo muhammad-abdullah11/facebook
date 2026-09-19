@@ -3,11 +3,10 @@ import { useNavigate } from 'react-router-dom'
 
 function Products({items}) {
   const navigate = useNavigate()
-  const [products,setProducts]= useState({items})
+  const [products,setProducts]= useState(items)
   useEffect(()=>{
-    console.error("Props",items)
     setProducts(items)
-  },[])
+  },[items])
     return (
     <div>
         <section className='p-2 grid grid-cols-2 md:grid-cols-4 justify-around gap-x-1 gap-y-3'>

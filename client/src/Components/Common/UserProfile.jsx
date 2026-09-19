@@ -95,7 +95,7 @@ function UserProfile() {
     fetchUserProfileReels();
     fetchUserProfilePosts();
     fetchUser();
-  }, [])
+  }, [id])
 
 
 
@@ -160,7 +160,7 @@ function UserProfile() {
 
               <div className='flex items-center gap-3.5 text-xl mt-1'>
                 <span><FaWhatsapp /></span>
-                <h1 className='font-bold font-[ui-rounded]'>{userr?.contactInfo.whatsapp}</h1>
+                <h1 className='font-bold font-[ui-rounded]'>{userr?.contactInfo?.whatsapp || "No WhatsApp"}</h1>
               </div>
               <div className='flex items-center gap-3.5 text-xl mt-1'>
                 <span><AiFillTikTok /></span>
