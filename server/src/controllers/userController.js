@@ -96,7 +96,11 @@ module.exports.login = async (req, res) => {
 //user logout
 module.exports.logout = async (req, res) => {
   try {
-    res.clearCookie("token", { httpOnly: true, secure: true, sameSite: "strict" });
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+    });
     return res.status(200).json({ message: "User logout successfully" });
 
   } catch (error) {
@@ -220,7 +224,7 @@ module.exports.getVerifiedOtp = async (req, res) => {
     user.verifiedOTPExp = Date.now() + 5 * 60 * 1000;;
 
     await user.save();
-    return res.status(200).json({ message: "OTP has been sent to your email! (Expires in 5 minutes)", verifiedOTP });
+    return res.status(200).json({ message: "OTP has been sent to your email! (Expires in 5 minutes)" });
   } catch (error) {
     return res.status(500).json({ message: "Internal server error", error: error.message });
   }
@@ -263,8 +267,8 @@ module.exports.getVerifiedBadge = async (req, res) => {
 module.exports.getAllUsers = async (req, res) => {
   try {
     const users = await User.find();
-    if (users.length < 0) {
-      return res.status(200).json({ message: "No Users Found!" });
+    if (users.length === 0) {
+      return res.status(200).json({ message: "No Users Found!", users: [] });
     }
     return res.status(200).json({ message: "Users Found successfully!", users });
 
@@ -279,10 +283,14 @@ module.exports.toggleFollow = async (req, res) => {
 
   try {
 
+    if (id === req.userId) {
+      return res.status(400).json({ message: "You cannot follow yourself!" });
+    }
+
     const user = await User.findById(id);
     const currUser = await User.findById(req.userId);
 
-    if (!user) {
+    if (!user || !currUser) {
       return res.status(404).json({ message: "User not found!" });
     }
 

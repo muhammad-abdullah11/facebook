@@ -22,8 +22,7 @@ module.exports.isLogin = async (req, res, next) => {
     req.userId = decoded.id;
     next();
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: "Internal server error", error: error.message });
+    return res.status(401).json({ message: "Invalid or expired token, please login again" });
   }
 };
 

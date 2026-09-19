@@ -61,11 +61,11 @@ module.exports.getAllPostsLoginUser = async (req, res) => {
 
     const posts = await Post.find({ userId })
       .populate("userId", "fullName profilePic _id isVerified followers")
-      .populate("comments.user", "fullName email profilePic _id isVerified")
+      .populate("comments.user", "fullName profilePic _id isVerified")
       .sort({ createdAt: -1 });
 
     if (posts.length === 0) {
-      return res.status(404).json({ message: "No post found" });
+      return res.status(200).json({ message: "No post found", posts: [] });
     }
 
     return res.status(200).json({
@@ -81,9 +81,9 @@ module.exports.getAllPostsLoginUser = async (req, res) => {
 //getallposts-expect-loginUser
 module.exports.getForYouFeed = async (req, res) => {
   try {
-    const posts = await Post.find({ userId: { $ne: req.userId } })
+    const posts = await Post.find({ userId: { $ne: req.userId }, isPublic: true })
       .populate("userId", "fullName profilePic _id isVerified followers")
-      .populate("comments.user", "fullName email profilePic _id isVerified")
+      .populate("comments.user", "fullName profilePic _id isVerified")
       .sort({ createdAt: -1 });
     if (!posts) {
       return res.status(404).json({ message: "No posts found" });
@@ -98,9 +98,13 @@ module.exports.getForYouFeed = async (req, res) => {
 module.exports.getUserProfilePosts = async (req, res) => {
   try {
     const { userId } = req.params;
-    const posts = await Post.find({ userId })
+    const query = { userId };
+    if (req.userId?.toString() !== String(userId)) {
+      query.isPublic = true;
+    }
+    const posts = await Post.find(query)
       .populate("userId", "fullName profilePic followers following bio _id isVerified")
-      .populate("comments.user", "fullName email profilePic _id isVerified")
+      .populate("comments.user", "fullName profilePic _id isVerified")
 
     if (!posts) {
       return res.status(404).json({ message: "No posts found" });
@@ -149,7 +153,7 @@ module.exports.addCommentOnPost = async (req, res) => {
   const { id } = req.params;
   const { comment } = req.body;
   if (!comment) {
-    return res.status(200).json({ message: "comments is required" });
+    return res.status(400).json({ message: "comment is required" });
   }
   try {
     const post = await Post.findByIdAndUpdate(
@@ -158,11 +162,11 @@ module.exports.addCommentOnPost = async (req, res) => {
         $push: { comments: { user: req.userId, comment } },
       },
       { new: true }
-    ).populate("comments.user", "fullName email")
+    ).populate("comments.user", "fullName profilePic _id isVerified")
       .populate("userId", "fullName profilePic _id isVerified followers");
 
     if (!post) {
-      return res.status(200).json({ message: "Post not found!" });
+      return res.status(404).json({ message: "Post not found!" });
     };
     return res.status(200).json({ message: "comment created successfully", post });
 
@@ -175,9 +179,9 @@ module.exports.addCommentOnPost = async (req, res) => {
 module.exports.deleteAPost = async (req, res) => {
   const { id } = req.params;
   try {
-    const post = await Post.findOneAndDelete({ _id: id });
+    const post = await Post.findOneAndDelete({ _id: id, userId: req.userId });
     if (!post) {
-      return res.status(200).json({ message: "Post not found" })
+      return res.status(403).json({ message: "You can only delete your own posts" })
     }
     return res.status(200).json({ message: "Post deleted successfully!" })
   } catch (error) {
@@ -189,9 +193,9 @@ module.exports.deleteAPost = async (req, res) => {
 module.exports.togglePrivacy = async (req, res) => {
   const { id } = req.params;
   try {
-    const post = await Post.findById(id);
+    const post = await Post.findOne({ _id: id, userId: req.userId });
     if (!post) {
-      return res.status(200).json({ message: "Post not found" })
+      return res.status(403).json({ message: "You can only change the privacy of your own posts" })
     }
     if (post.isPublic) {
       post.isPublic = false;
@@ -213,7 +217,7 @@ module.exports.togglePrivacy = async (req, res) => {
 module.exports.editPostContainsImage = async (req, res) => {
   const { id } = req.params;
   const { caption, location, feeling } = req.body;
-  const mediaUrl = req.uploadInfo.url;
+  const mediaUrl = req.uploadInfo?.url;
 
   try {
     const updates = {};
@@ -223,13 +227,13 @@ module.exports.editPostContainsImage = async (req, res) => {
     if (feeling !== undefined) updates.feeling = feeling;
     if (mediaUrl !== undefined) updates.mediaUrl = mediaUrl;
 
-    const post = await Post.findByIdAndUpdate(id, updates, {
+    const post = await Post.findOneAndUpdate({ _id: id, userId: req.userId }, updates, {
       new: true,
       runValidators: true,
     });
 
     if (!post) {
-      return res.status(404).json({ message: "Post not found" });
+      return res.status(403).json({ message: "You can only edit your own posts" });
     }
 
     return res.status(200).json({
@@ -257,13 +261,13 @@ module.exports.editPostContainsTextOnly = async (req, res) => {
     if (location !== undefined) updates.location = location;
     if (feeling !== undefined) updates.feeling = feeling;
 
-    const post = await Post.findByIdAndUpdate(id, updates, {
+    const post = await Post.findOneAndUpdate({ _id: id, userId: req.userId }, updates, {
       new: true,
       runValidators: true,
     });
 
     if (!post) {
-      return res.status(404).json({ message: "Post not found" });
+      return res.status(403).json({ message: "You can only edit your own posts" });
     }
 
     return res.status(200).json({
@@ -285,7 +289,7 @@ module.exports.getAParticularPost = async (req, res) => {
   try {
     const post = await Post.findById(id);
     if (!post) {
-      return res.status(200).json({ message: "Post not found!" })
+      return res.status(404).json({ message: "Post not found!" })
     }
     return res.status(200).json({ message: "Post fetched successfully", post })
   } catch (error) {

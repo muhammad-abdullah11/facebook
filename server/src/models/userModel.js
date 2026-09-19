@@ -59,6 +59,15 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
+// Strip sensitive fields before any serialization (res.json, toObject)
+const sensitiveFields = ["password", "verifiedOTP", "verifiedOTPExp", "forgetPassOTP", "forgetPassOTPExp"];
+const stripSensitive = (doc, ret) => {
+  sensitiveFields.forEach((field) => delete ret[field]);
+  return ret;
+};
+userSchema.set("toJSON", { transform: stripSensitive });
+userSchema.set("toObject", { transform: stripSensitive });
+
 
 
 const User = mongoose.model("User", userSchema);
