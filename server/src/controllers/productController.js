@@ -9,6 +9,10 @@ module.exports.createProduct = async (req, res) => {
             return res.status(400).json({ message: "All fields are required!" });
         }
 
+        if (!req.uploadInfo?.url) {
+            return res.status(400).json({ message: "Product image is required!" });
+        }
+
         let parsedSellerInfo;
         try {
             parsedSellerInfo = typeof sellerInfo === "string" ? JSON.parse(sellerInfo) : sellerInfo;
@@ -40,8 +44,8 @@ module.exports.createProduct = async (req, res) => {
 module.exports.getAllProductsOfLoginUser = async (req, res) => {
     try {
         const products = await Product.find({ userId: req.userId });
-        if (products.length < 0) {
-            return res.status(200).json({ message: "No products found!" });
+        if (products.length === 0) {
+            return res.status(200).json({ message: "No products found!", products: [] });
         }
         return res.status(200).json({ message: "Products found successfully", products });
 
@@ -55,8 +59,8 @@ module.exports.getAllProductsOfLoginUser = async (req, res) => {
 module.exports.getAllProducts = async (req, res) => {
     try {
         const products = await Product.find({ userId: { $ne: req.userId } });
-        if (products.length < 0) {
-            return res.status(200).json({ message: "No products found!" });
+        if (products.length === 0) {
+            return res.status(200).json({ message: "No products found!", products: [] });
         }
         return res.status(200).json({ message: "Products found successfully", products });
 
@@ -73,7 +77,7 @@ module.exports.getProductById = async (req, res) => {
     try {
         const product = await Product.findOne({ _id: id });
         if (!product) {
-            return res.status(200).json({ message: "No product Found!" })
+            return res.status(404).json({ message: "No product Found!" })
         };
 
         return res.status(200).json({ message: "Product by Id", product });
