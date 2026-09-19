@@ -85,7 +85,10 @@ function SignUp() {
       );
 
       setUser(response.data.user);
-      if (response.data.success) {
+      if (response.data.token) {
+        localStorage.setItem("token", response.data.token);
+      }
+      if (response.data.user) {
         navigate("/");
         addNotification("Registration successful!", "success");
       } else {
